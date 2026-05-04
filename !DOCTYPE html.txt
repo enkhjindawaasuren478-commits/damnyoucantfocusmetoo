@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>damnyoucantfocusihopethishelps</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+}
+
+header {
+    background: #1e293b;
+    padding: 20px;
+    text-align: center;
+}
+
+.search-box {
+    text-align: center;
+    margin: 20px;
+}
+
+input, select {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin: 5px;
+}
+
+.container {
+    padding: 20px;
+}
+
+.law-card {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+}
+
+button {
+    background: #38bdf8;
+    border: none;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+
+.quiz-box {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>⚖️ damnyoucantfocusihopethishelps</h1>
+<p>Simple laws for future lawyers</p>
+</header>
+
+<div class="search-box">
+<input id="searchInput" placeholder="Search laws...">
+<select id="countryFilter"></select>
+<button onclick="searchLaw()">Search</button>
+</div>
+
+<div class="container" id="lawList"></div>
+
+<div class="container">
+<h2>🧠 Quiz</h2>
+<div class="quiz-box" id="quizBox"></div>
+<button onclick="generateQuiz()">New Question</button>
+</div>
+
+<script>
+
+// 🌍 COUNTRY LIST
+const countries = [
+"USA","South Korea","Mongolia","Japan","Germany","France","UK","China"
+];
+
+// 📚 LAW DATABASE - EXPANDED
+const laws = [
+// ========== USA ==========
+{
+country: "USA",
+title: "Freedom of Speech",
+simple: "You can express your opinions freely.",
+detail: "Protected by the First Amendment. You can speak, write, or publish without government censorship.",
+quiz: {
+    question: "What does freedom of speech allow?",
+    options: ["Express opinions freely", "Control what others say", "Ban unpopular speech"],
+    answer: 0
+}
+},
+{
+country: "USA",
+title: "Right to Remain Silent",
+simple: "You don't have to answer police questions.",
+detail: "Fifth Amendment right. During arrest, you can refuse to incriminate yourself.",
+quiz: {
+    question: "Can you refuse to answer police questions?",
+    options: ["Yes, it's your right", "No, always answer", "Only if guilty"],
+    answer: 0
+}
+},
+{
+country: "USA",
+title: "Right to a Fair Trial",
+simple: "You deserve a fair court hearing with a lawyer.",
+detail: "Sixth Amendment guarantees legal representation and jury trial.",
+quiz: {
+    question: "What does the right to fair trial include?",
+    options: ["Lawyer and jury", "Guaranteed guilty verdict", "Skip court"],
+    answer: 0
+}
+},
+{
+country: "USA",
+title: "Equal Protection",
+simple: "Laws apply equally to all people regardless of race or gender.",
+detail: "14th Amendment prohibits discrimination in law enforcement.",
+quiz: {
+    question: "What does equal protection mean?",
+    options: ["Laws apply equally to all", "Some people get special treatment", "Laws differ by race"],
+    answer: 0
+}
+},
+
+// ========== SOUTH KOREA ==========
+{
+country: "South Korea",
+title: "Right to Education",
+simple: "Everyone can go to school.",
+detail: "Constitutional right. Government provides 9 years of free education.",
+quiz: {
+    question: "How many years of free education are provided?",
+    options: ["9 years", "5 years", "3 years"],
+    answer: 0
+}
+},
+{
+country: "South Korea",
+title: "Right to Work",
+simple: "Citizens have the right to choose their job.",
+detail: "Constitution protects freedom of occupation and fair labor conditions.",
+quiz: {
+    question: "What labor right is protected?",
+    options: ["Choose your job", "Work for free", "No job security"],
+    answer: 0
+}
+},
+{
+country: "South Korea",
+title: "Right to Medical Care",
+simple: "Everyone has access to healthcare.",
+detail: "Universal health insurance covers all citizens.",
+quiz: {
+    question: "Who has access to healthcare?",
+    options: ["All citizens", "Only the rich", "Only workers"],
+    answer: 0
+}
+},
+{
+country: "South Korea",
+title: "Freedom of Religion",
+simple: "You can practice any religion freely.",
+detail: "No state religion. Citizens choose their faith without government interference.",
+quiz: {
+    question: "Can the government force a religion on you?",
+    options: ["No, it's forbidden", "Yes, always", "Maybe sometimes"],
+    answer: 0
+}
+},
+
+// ========== MONGOLIA ==========
+{
+country: "Mongolia",
+title: "Right to Life",
+simple: "Everyone has the right to live safely.",
+detail: "Constitutional protection against execution and violence.",
+quiz: {
+    question: "What is protected by right to life?",
+    options: ["Safety and existence", "Money only", "Work only"],
+    answer: 0
+}
+},
+{
+country: "Mongolia",
+title: "Freedom of Speech",
+simple: "You can express your thoughts publicly.",
+detail: "Citizens can speak, write, and publish opinions.",
+quiz: {
+    question: "What does freedom of speech protect?",
+    options: ["Expressing opinions", "Forcing silence", "Censoring media"],
+    answer: 0
+}
+},
+{
+country: "Mongolia",
+title: "Right to Private Property",
+simple: "You own your belongings.",
+detail: "Constitution protects personal property and land ownership rights.",
+quiz: {
+    question: "What does property right protect?",
+    options: ["Your belongings", "Stealing", "Government takeover"],
+    answer: 0
+}
+},
+{
+country: "Mongolia",
+title: "Right to Petition",
+simple: "You can ask the government to fix problems.",
+detail: "Citizens can petition government for redress of grievances.",
+quiz: {
+    question: "Can you petition the government?",
+    options: ["Yes, it's your right", "No, forbidden", "Only nobles can"],
+    answer: 0
+}
+},
+
+// ========== JAPAN ==========
+{
+country: "Japan",
+title: "Right to Vote",
+simple: "Citizens can participate in elections.",
+detail: "Universal suffrage for adults 18+. Your vote matters.",
+quiz: {
+    question: "At what age can you vote in Japan?",
+    options: ["18 years old", "20 years old", "16 years old"],
+    answer: 0
+}
+},
+{
+country: "Japan",
+title: "Freedom from Torture",
+simple: "No one can be tortured or treated cruelly.",
+detail: "Constitutional prohibition on cruel punishment and inhumane treatment.",
+quiz: {
+    question: "Is torture allowed in Japan?",
+    options: ["No, absolutely forbidden", "Yes, for criminals", "Maybe for safety"],
+    answer: 0
+}
+},
+{
+country: "Japan",
+title: "Right to Education",
+simple: "All children must go to school.",
+detail: "Compulsory education for 9 years. School is free and required.",
+quiz: {
+    question: "How many years of school are compulsory?",
+    options: ["9 years", "6 years", "12 years"],
+    answer: 0
+}
+},
+{
+country: "Japan",
+title: "Right to Work",
+simple: "You have the right to find employment.",
+detail: "Constitution guarantees right to work and fair wages.",
+quiz: {
+    question: "What is guaranteed regarding work?",
+    options: ["Fair wages and job rights", "No payment", "Slavery is okay"],
+    answer: 0
+}
+},
+
+// ========== GERMANY ==========
+{
+country: "Germany",
+title: "Human Dignity",
+simple: "Everyone deserves respect and protection.",
+detail: "First law in constitution. All rights flow from human dignity.",
+quiz: {
+    question: "What is the foundation of German rights?",
+    options: ["Human dignity", "Government power", "Military strength"],
+    answer: 0
+}
+},
+{
+country: "Germany",
+title: "Freedom of Expression",
+simple: "You can speak and publish freely.",
+detail: "Protected, but hate speech and incitement are restricted.",
+quiz: {
+    question: "Is hate speech protected in Germany?",
+    options: ["No, it's restricted", "Yes, always", "Only sometimes"],
+    answer: 0
+}
+},
+{
+country: "Germany",
+title: "Right to Asylum",
+simple: "People fleeing persecution can seek safety.",
+detail: "Germany welcomes political refugees with due process.",
+quiz: {
+    question: "Can political refugees get asylum?",
+    options: ["Yes, legally", "No, never", "Only if wealthy"],
+    answer: 0
+}
+},
+{
+country: "Germany",
+title: "Right to Co-Determination",
+simple: "Workers have a voice in company decisions.",
+detail: "Labor law requires worker representation on company boards.",
+quiz: {
+    question: "Do workers have company decision-making power?",
+    options: ["Yes, by law", "No, owners only", "Never"],
+    answer: 0
+}
+},
+
+// ========== FRANCE ==========
+{
+country: "France",
+title: "Liberty, Equality, Fraternity",
+simple: "These are France's core values.",
+detail: "Constitutional principles guaranteeing rights, equal treatment, and brotherhood.",
+quiz: {
+    question: "What are France's core values?",
+    options: ["Liberty, Equality, Fraternity", "Power, Wealth, Control", "War, Victory, Glory"],
+    answer: 0
+}
+},
+{
+country: "France",
+title: "Right to Asylum",
+simple: "People can seek refuge from persecution.",
+detail: "France is a signatory to international refugee conventions.",
+quiz: {
+    question: "Can someone seek asylum in France?",
+    options: ["Yes, from persecution", "No, never", "Only from wealthy nations"],
+    answer: 0
+}
+},
+{
+country: "France",
+title: "Freedom of Conscience",
+simple: "You can think and believe what you want.",
+detail: "Citizens have freedom of thought, conscience, and religion.",
+quiz: {
+    question: "Are you free to believe what you choose?",
+    options: ["Yes, complete freedom", "No, state controls beliefs", "Only some beliefs allowed"],
+    answer: 0
+}
+},
+{
+country: "France",
+title: "Right to Strike",
+simple: "Workers can stop work to protest unfair conditions.",
+detail: "Constitutional right for labor collective action.",
+quiz: {
+    question: "Can workers strike in France?",
+    options: ["Yes, it's protected", "No, forbidden", "Only for management"],
+    answer: 0
+}
+},
+
+// ========== UK ==========
+{
+country: "UK",
+title: "Rule of Law",
+simple: "Everyone is subject to the law, including government.",
+detail: "No one is above the law. Even the monarch follows legal rules.",
+quiz: {
+    question: "Is everyone subject to the law in the UK?",
+    options: ["Yes, including government", "No, royalty is exempt", "Only common people"],
+    answer: 0
+}
+},
+{
+country: "UK",
+title: "Right to a Fair Trial",
+simple: "Everyone gets a fair court hearing.",
+detail: "Due process includes impartial judges and legal representation.",
+quiz: {
+    question: "Are trials fair and impartial in the UK?",
+    options: ["Yes, guaranteed", "No, judges choose winners", "Depends on wealth"],
+    answer: 0
+}
+},
+{
+country: "UK",
+title: "Freedom of Speech",
+simple: "You can express opinions freely.",
+detail: "Cornerstone of democracy, limited only by libel and national security laws.",
+quiz: {
+    question: "Is freedom of speech protected?",
+    options: ["Yes, with some limits", "No, all speech banned", "Only for nobles"],
+    answer: 0
+}
+},
+{
+country: "UK",
+title: "Habeas Corpus",
+simple: "You can't be held in prison without reason.",
+detail: "Ancient right preventing unlawful imprisonment. Court must review detention.",
+quiz: {
+    question: "What does habeas corpus protect?",
+    options: ["Against unlawful imprisonment", "Prison rights", "Nothing important"],
+    answer: 0
+}
+},
+
+// ========== CHINA ==========
+{
+country: "China",
+title: "Right to Life",
+simple: "Citizens have protection of life.",
+detail: "Constitution protects citizens from unlawful harm.",
+quiz: {
+    question: "Is life protected by law?",
+    options: ["Yes, by constitution", "No, it's dangerous", "Only for officials"],
+    answer: 0
+}
+},
+{
+country: "China",
+title: "Right to Work",
+simple: "Citizens have the right to employment.",
+detail: "Constitution guarantees work and fair compensation.",
+quiz: {
+    question: "Is employment a right?",
+    options: ["Yes, it's guaranteed", "No, only privilege", "Only for men"],
+    answer: 0
+}
+},
+{
+country: "China",
+title: "Right to Education",
+simple: "All citizens can receive education.",
+detail: "Compulsory 9-year education. Government provides schooling.",
+quiz: {
+    question: "How many years of school are compulsory?",
+    options: ["9 years", "6 years", "12 years"],
+    answer: 0
+}
+},
+{
+country: "China",
+title: "Right to Rest and Leisure",
+simple: "Workers have rest days and vacation.",
+detail: "Labor law protects working hours and leisure time.",
+quiz: {
+    question: "Do workers have rest days?",
+    options: ["Yes, by law", "No, work always", "Only for leaders"],
+    answer: 0
+}
+}
+];
+
+// 🧩 Load country filter
+const countryFilter = document.getElementById("countryFilter");
+countryFilter.innerHTML = `<option value="">All Countries</option>`;
+countries.forEach(c => {
+    countryFilter.innerHTML += `<option value="${c}">${c}</option>`;
+});
+
+// 📄 Display laws
+function displayLaws(data) {
+    const container = document.getElementById("lawList");
+    container.innerHTML = "";
+
+    if (data.length === 0) {
+        container.innerHTML = "<p>No laws found. Try a different search.</p>";
+        return;
+    }
+
+    data.forEach(law => {
+        container.innerHTML += `
+        <div class="law-card">
+            <h3>${law.title}</h3>
+            <p><b>${law.country}</b></p>
+            <p>${law.simple}</p>
+            <button onclick="toggleDetail(this)">Explain More</button>
+            <p class="hidden">${law.detail}</p>
+        </div>
+        `;
+    });
+}
+
+// 🔍 Search
+function searchLaw() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const country = countryFilter.value;
+
+    const filtered = laws.filter(law => {
+        return (
+            (law.title.toLowerCase().includes(search) ||
+             law.simple.toLowerCase().includes(search)) &&
+            (country === "" || law.country === country)
+        );
+    });
+
+    displayLaws(filtered);
+}
+
+// 📖 Toggle detail
+function toggleDetail(btn) {
+    const detail = btn.nextElementSibling;
+    detail.classList.toggle("hidden");
+}
+
+// 🧠 QUIZ SYSTEM
+function generateQuiz() {
+    const quizBox = document.getElementById("quizBox");
+    const randomLaw = laws[Math.floor(Math.random() * laws.length)];
+    const q = randomLaw.quiz;
+
+    quizBox.innerHTML = `
+        <p><b>${q.question}</b></p>
+        ${q.options.map((opt, i) =>
+            `<button onclick="checkAnswer(${i}, ${q.answer})">${opt}</button>`
+        ).join("<br><br>")}
+        <p id="result"></p>
+    `;
+}
+
+function checkAnswer(selected, correct) {
+    const result = document.getElementById("result");
+    if (selected === correct) {
+        result.innerText = "✅ Correct!";
+    } else {
+        result.innerText = "❌ Try again!";
+    }
+}
+
+// 🚀 Start
+displayLaws(laws);
+generateQuiz();
+
+</script>
+
+</body>
+</html>
